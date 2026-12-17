@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Cut List Optimizer</title>
+<title>Cut List Optimizer: free cutting plan calculator for wood, fabric and metal</title>
+<meta name="description" content="Free cut list optimizer. Enter your board, bar or fabric length and the pieces you need, and get the fewest to buy plus a to-scale cutting plan.">
 <meta name="claude:search" content="A free cutting-stock calculator. Enter the length of your boards or bars and the pieces you need, and it works out how many to buy and how to cut them with the least waste, drawn to scale. Similar to a cut list or cutting optimizer for woodworking, metalwork and sewing.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,17 +65,26 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 #shop{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
 #shop a{color:var(--accent)}
 #shop p{margin:4px 0}
+.guide{margin-top:40px;max-width:70ch}
+.guide h2{font-size:1.3rem;margin:0 0 12px}
+.guide h3{font-size:1rem;margin:20px 0 4px}
+.guide p,.guide li{color:var(--muted)}
+.guide ol{padding-left:1.2em}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
   <h1>Cut List Optimizer</h1>
   <p class="lede">Enter the length of the boards or bars you buy and the pieces you need. You get the fewest boards to buy and a to-scale cutting plan.</p>
-  <div id="picker" class="picker"><h2>What are you cutting?</h2><div class="choices"><button type="button" class="choice" data-material="wood"><strong>Wood</strong><span>Boards, planks and timber lengths</span></button><button type="button" class="choice" data-material="fabric"><strong>Fabric</strong><span>Rolls and bolts, cut to length across the full width</span></button><button type="button" class="choice" data-material="metal"><strong>Metal</strong><span>Bar, tube, angle and flat stock</span></button></div></div>
+  <div id="picker" class="picker"><div class="countrybox" style="margin:0 0 20px;max-width:340px"><label for="country1">Where are you buying?</label><select id="country1" class="country"></select></div>
+  <h2>What are you cutting?</h2><div class="choices"><button type="button" class="choice" data-material="wood"><strong>Wood</strong><span>Boards, planks and timber lengths</span></button><button type="button" class="choice" data-material="fabric"><strong>Fabric</strong><span>Rolls and bolts, cut to length across the full width</span></button><button type="button" class="choice" data-material="metal"><strong>Metal</strong><span>Bar, tube, angle and flat stock</span></button></div></div>
   <div class="grid" id="app" hidden>
     <section class="panel" aria-label="Inputs">
       <h2>Your stock and pieces</h2>
       <p class="fine" style="margin:-4px 0 12px"><span id="matname"></span><button type="button" id="change" class="link">Change material</button></p>
+      <div class="fields"><div class="wide"><label for="country2">Your country (for supplier links)</label><select id="country2" class="country"></select></div></div>
       <div class="fields">
         <div><label for="stock">Stock length</label><input id="stock" type="number" min="0" step="any" value="2400"></div>
         <div><label for="kerf">Saw cut width</label><input id="kerf" type="number" min="0" step="any" value="3"></div>
@@ -96,6 +106,25 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
       <!-- Add affiliate links in the SUPPLIERS list in the script below. -->
     </section>
   </div>
+<section class="guide" id="guide">
+    <h2>How to use the cut list optimizer</h2>
+    <ol>
+      <li>Choose the country you’re buying in and the material you’re cutting.</li>
+      <li>Enter the length of the board, bar or roll you buy, and the width of your saw cut, which is the material lost with each cut.</li>
+      <li>List every piece you need and how many of each.</li>
+      <li>Read the plan. It shows how many to buy, how each one is cut, and what’s left over. Use “Copy cut list” to take it to the workshop.</li>
+    </ol>
+    <h3>What is a cut list?</h3>
+    <p>A cut list is the list of pieces you need to cut from your stock. This tool arranges those pieces to use as few boards, bars or rolls as possible, so you buy less and waste less.</p>
+    <h3>Why does the saw cut width matter?</h3>
+    <p>Every cut removes a thin strip of material. If you ignore it, the last piece on a board can come up a few millimetres short. Enter your blade’s width and the plan allows for it.</p>
+    <h3>Is the result always the best possible?</h3>
+    <p>It’s a very good result, but not a guaranteed minimum. The tool tries two proven methods and shows the better one. For very tight jobs, check whether moving one piece saves a board.</p>
+    <h3>Does it work for fabric?</h3>
+    <p>Yes, for pieces cut across the full width of a roll or bolt. It doesn’t plan two-dimensional pattern layouts.</p>
+    <h3>Is it free, and is my data kept?</h3>
+    <p>It’s free. Everything you enter stays in your browser and isn’t sent anywhere. Only your country choice is remembered on your device, so the supplier links match where you live.</p>
+  </section>
 </main>
 <script>
 (function(){
@@ -106,7 +135,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
     metal:{label:"Metal",stock:6000,kerf:3,unit:"mm",one:"Bar",plural:"bars",stockLabel:"Bar or tube length",kerfLabel:"Saw cut width",priceLabel:"Price per bar (optional)",note:"Metal: plans lengths cut from bar, tube, angle or flat stock. ",example:[{len:1200,qty:4},{len:750,qty:6},{len:2000,qty:2},{len:500,qty:8}]}
   };
   /* Add your affiliate suppliers here after you are approved, e.g. {name:"Shop name",url:"https://...",blurb:"What they sell"} */
-  var SUPPLIERS={
+  var SUPPLIERS_AU={
     wood:[
       {name:"Bunnings dressed timber",url:"https://www.bunnings.com.au/products/building-hardware/timber/dressed-timber",blurb:"planed boards in set lengths such as 1.2 m and 2.4 m, priced per metre"},
       {name:"Bunnings structural pine",url:"https://www.bunnings.com.au/products/building-hardware/timber/framing-timber/structural-pine",blurb:"framing timber in lengths such as 2.4 m, 3.6 m and 4.8 m"}
@@ -118,6 +147,41 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
       {name:"Edcon Steel",url:"https://www.edconsteel.com.au/store",blurb:"steel cut to your exact length and delivered Australia-wide"}
     ]
   };
+  var SUPPLIERS={
+    AU:SUPPLIERS_AU,
+    NZ:{
+      wood:[{name:"Bunnings New Zealand timber",url:"https://www.bunnings.co.nz/products/building-hardware/timber",blurb:"timber in set lengths, priced per metre"}],
+      fabric:[{name:"Spotlight",url:"https://www.spotlightstores.com/",blurb:"fabric sold by the metre, so you choose the length"}],
+      metal:[]
+    },
+    GB:{
+      wood:[{name:"B&Q",url:"https://www.diy.com/",blurb:"planed timber in lengths such as 1.8 m and 2.4 m, priced per metre"}],
+      fabric:[],
+      metal:[{name:"Metal Supermarkets UK",url:"https://www.metalsupermarkets.co.uk/",blurb:"metal cut to size, with no minimum order"}]
+    },
+    US:{
+      wood:[{name:"The Home Depot",url:"https://www.homedepot.com/",blurb:"boards in set lengths such as 6 ft and 8 ft"}],
+      fabric:[{name:"Fabric Guru",url:"https://www.fabricguru.com/",blurb:"fabric sold by the yard"}],
+      metal:[{name:"Metal Supermarkets",url:"https://metalsupermarkets.com/",blurb:"metal cut to size, with no minimum order"}]
+    },
+    CA:{
+      wood:[],
+      fabric:[{name:"Fabric Guru",url:"https://www.fabricguru.com/",blurb:"fabric sold by the yard, ships to Canada (duties and taxes are billed separately)"}],
+      metal:[{name:"Metal Supermarkets",url:"https://metalsupermarkets.com/",blurb:"metal cut to size, with no minimum order"}]
+    },
+    OTHER:{wood:[],fabric:[],metal:[]}
+  };
+  var COUNTRIES=[["AU","Australia"],["NZ","New Zealand"],["GB","United Kingdom"],["US","United States"],["CA","Canada"],["OTHER","Somewhere else"]];
+  SUPPLIERS.GB.fabric=[
+    {name:"Dunelm",url:"https://www.dunelm.com/",blurb:"made-to-measure fabric by the metre, cut as one continuous length up to 25 m"},
+    {name:"Truro Fabrics",url:"https://trurofabrics.com/pages/fabric-by-the-metre-uk",blurb:"any length from 0.2 m, with free UK delivery over £50"}
+  ];
+  SUPPLIERS.CA.wood=[{name:"The Home Depot Canada",url:"https://www.homedepot.ca/",blurb:"boards in set lengths such as 8 ft"}];
+  SUPPLIERS.NZ.metal=[
+    {name:"Bunnings New Zealand steel and aluminium",url:"https://www.bunnings.co.nz/products/building-hardware/steel-aluminium-sections",blurb:"flat bar, angle and tube in 1 m and 2 m lengths"},
+    {name:"Steel & Tube",url:"https://steelandtube.co.nz/",blurb:"steel and aluminium with cut-to-length options and nationwide delivery"}
+  ];
+  var country="OTHER";
   var material="wood";
   var EXAMPLE=MATERIALS.wood.example;
   var rows=EXAMPLE.map(function(r){return {len:r.len,qty:r.qty};});
@@ -209,10 +273,45 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
     out.innerHTML=html;lastText=text.trim();
   }
 
+  var IMPERIAL={
+    wood:{stock:96,kerf:0.125,unit:"in",example:[{len:32,qty:4},{len:18,qty:6},{len:48,qty:2},{len:12,qty:5}]},
+    fabric:{stock:180,kerf:0,unit:"in",example:[{len:48,qty:3},{len:32,qty:4},{len:60,qty:2},{len:18,qty:6}]},
+    metal:{stock:240,kerf:0.125,unit:"in",example:[{len:48,qty:4},{len:30,qty:6},{len:78,qty:2},{len:20,qty:8}]}
+  };
+  var applied=null;
+  function defaultsFor(m){return (country==="US"&&IMPERIAL[m])?IMPERIAL[m]:MATERIALS[m];}
+  function isPristine(){
+    var M=applied;
+    if(!M)return false;
+    if(parseFloat($("stock").value)!==M.stock||parseFloat($("kerf").value)!==M.kerf||$("unit").value!==M.unit||$("price").value!=="")return false;
+    if(rows.length!==M.example.length)return false;
+    for(var i=0;i<rows.length;i++){if(parseFloat(rows[i].len)!==M.example[i].len||parseInt(rows[i].qty,10)!==M.example[i].qty)return false;}
+    return true;
+  }
+  function guessCountry(){
+    try{var saved=localStorage.getItem("clo-country");if(saved&&SUPPLIERS[saved])return saved;}catch(e){}
+    var langs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""];
+    for(var i=0;i<langs.length;i++){
+      var m=/[-_]([A-Za-z]{2})$/.exec(langs[i]);
+      if(m){var c=m[1].toUpperCase();if(c==="UK")c="GB";if(c!=="OTHER"&&SUPPLIERS[c])return c;}
+    }
+    return "OTHER";
+  }
+  function setCountry(c,save){
+    country=c;
+    if(save){try{localStorage.setItem("clo-country",c);}catch(e){}}
+    document.querySelectorAll(".country").forEach(function(s){s.value=c;});
+    if(!$("app").hidden&&isPristine())reset();
+    renderShop();
+  }
   function renderShop(){
     var box=$("shop");box.innerHTML="";
-    var list=(SUPPLIERS[material]||[]).filter(function(s){return s&&s.name&&/^https:\/\//.test(s.url||"");});
-    if(!list.length){box.hidden=true;return;}
+    var list=((SUPPLIERS[country]||{})[material]||[]).filter(function(s){return s&&s.name&&/^https:\/\//.test(s.url||"");});
+    if(!list.length){
+      var h0=document.createElement("h2");h0.textContent="Where to buy";
+      var p0=document.createElement("p");p0.textContent="We don't have supplier links for this material in your country yet. Try searching for a local supplier that cuts to length.";
+      box.appendChild(h0);box.appendChild(p0);box.hidden=false;return;
+    }
     var h=document.createElement("h2");h.textContent="Where to buy";box.appendChild(h);
     list.forEach(function(s){
       var p=document.createElement("p"),a=document.createElement("a");
@@ -223,7 +322,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
     box.hidden=false;
   }
   function choose(m){
-    material=m;EXAMPLE=MATERIALS[m].example;
+    material=m;EXAMPLE=defaultsFor(m).example;
     var M=MATERIALS[m];
     document.querySelector('label[for="stock"]').textContent=M.stockLabel;
     document.querySelector('label[for="kerf"]').textContent=M.kerfLabel;
@@ -234,12 +333,15 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
   }
   function reset(){
     rows=EXAMPLE.map(function(r){return {len:r.len,qty:r.qty};});
-    var M=MATERIALS[material];$("stock").value=M.stock;$("kerf").value=M.kerf;$("unit").value=M.unit;$("price").value="";
+    var M=defaultsFor(material);applied=M;EXAMPLE=M.example;rows=M.example.map(function(r){return {len:r.len,qty:r.qty};});$("stock").value=M.stock;$("kerf").value=M.kerf;$("unit").value=M.unit;$("price").value="";
     drawRows();render();
   }
   ["stock","kerf","unit","price"].forEach(function(id){$(id).addEventListener("input",render);});
   $("add").addEventListener("click",function(){rows.push({len:"",qty:1});drawRows();render();var ins=$("rows").querySelectorAll("input");if(ins.length>1)ins[ins.length-2].focus();});
   $("reset").addEventListener("click",reset);
+  COUNTRIES.forEach(function(c){document.querySelectorAll(".country").forEach(function(s){var o=document.createElement("option");o.value=c[0];o.textContent=c[1];s.appendChild(o);});});
+  document.querySelectorAll(".country").forEach(function(s){s.addEventListener("change",function(){setCountry(s.value,true);});});
+  setCountry(guessCountry(),false);
   document.querySelectorAll(".choice").forEach(function(btn){btn.addEventListener("click",function(){choose(btn.getAttribute("data-material"));});});
   $("change").addEventListener("click",function(){$("app").hidden=true;$("picker").hidden=false;window.scrollTo(0,0);});
   $("copy").addEventListener("click",function(){

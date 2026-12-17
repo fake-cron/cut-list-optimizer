@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cut List Optimizer</title>
+<meta name="claude:search" content="A free cutting-stock calculator. Enter the length of your boards or bars and the pieces you need, and it works out how many to buy and how to cut them with the least waste, drawn to scale. Similar to a cut list or cutting optimizer for woodworking, metalwork and sewing.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8ece6;--surface:#f6f8f4;--ink:#1b2626;--muted:#566562;--line:#c3ccc4;
+  --accent:#0e5a5c;--accent-ink:#ffffff;--danger:#a02a2a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#141b1b;--surface:#1c2626;--ink:#e4ebe7;--muted:#97a7a2;--line:#334240;--accent:#4fb3b0;--accent-ink:#0b1414;--danger:#e07a7a;}
+}
+:root[data-theme="dark"]{--bg:#141b1b;--surface:#1c2626;--ink:#e4ebe7;--muted:#97a7a2;--line:#334240;--accent:#4fb3b0;--accent-ink:#0b1414;--danger:#e07a7a;}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.lede{margin:0 0 28px;color:var(--muted);max-width:60ch}
+.grid{display:grid;gap:24px;grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px}
+h2{font-size:1.05rem;margin:0 0 12px;font-weight:600}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.fields .wide{grid-column:1/-1}
+.prow{display:grid;grid-template-columns:1fr 70px 36px;gap:8px;margin-bottom:8px;align-items:center}
+.prow.head{font-size:.8rem;color:var(--muted);margin-bottom:4px}
+button{font:inherit;cursor:pointer;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.x{padding:6px 0;text-align:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin-bottom:20px}
+.stat b{display:block;font-size:1.9rem;line-height:1.1;font-weight:800}
+.stat span{font-size:.85rem;color:var(--muted)}
+.error{color:var(--danger);font-weight:600}
+.buy{margin:0 0 20px;font-size:1.05rem}
+.board{margin-bottom:18px}
+.board .cap{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;margin-bottom:4px;color:var(--muted)}
+.bar{display:flex;height:46px;border:1px solid var(--ink);border-radius:3px;overflow:hidden;background:var(--bg)}
+.piece{display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;color:#1b2626;border-right:2px solid var(--ink);overflow:hidden;white-space:nowrap}
+.off{flex:1;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 8px)}
+.cuts{font-size:.85rem;margin-top:4px}
+.fine{font-size:.8rem;color:var(--muted);margin-top:20px}
+[hidden]{display:none!important}
+.picker h2{font-size:1.5rem;margin:0 0 16px}
+.choices{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:960px}
+.choice{display:block;text-align:left;padding:22px;background:var(--surface);border:1px solid var(--ink);border-radius:6px}
+.choice strong{display:block;font-size:1.7rem;font-weight:800;line-height:1.2}
+.choice span{color:var(--muted);font-size:.95rem}
+.choice:hover{background:var(--accent);color:var(--accent-ink)}
+.choice:hover span{color:var(--accent-ink)}
+.link{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0 0 0 6px}
+#shop{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+#shop a{color:var(--accent)}
+#shop p{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Cut List Optimizer</h1>
+  <p class="lede">Enter the length of the boards or bars you buy and the pieces you need. You get the fewest boards to buy and a to-scale cutting plan.</p>
+  <div id="picker" class="picker"><h2>What are you cutting?</h2><div class="choices"><button type="button" class="choice" data-material="wood"><strong>Wood</strong><span>Boards, planks and timber lengths</span></button><button type="button" class="choice" data-material="fabric"><strong>Fabric</strong><span>Rolls and bolts, cut to length across the full width</span></button><button type="button" class="choice" data-material="metal"><strong>Metal</strong><span>Bar, tube, angle and flat stock</span></button></div></div>
+  <div class="grid" id="app" hidden>
+    <section class="panel" aria-label="Inputs">
+      <h2>Your stock and pieces</h2>
+      <p class="fine" style="margin:-4px 0 12px"><span id="matname"></span><button type="button" id="change" class="link">Change material</button></p>
+      <div class="fields">
+        <div><label for="stock">Stock length</label><input id="stock" type="number" min="0" step="any" value="2400"></div>
+        <div><label for="kerf">Saw cut width</label><input id="kerf" type="number" min="0" step="any" value="3"></div>
+        <div><label for="unit">Unit</label><input id="unit" type="text" value="mm" maxlength="6"></div>
+        <div><label for="price">Price per board (optional)</label><input id="price" type="number" min="0" step="any" placeholder="0.00"></div>
+      </div>
+      <div class="prow head"><span>Piece length</span><span>Qty</span><span></span></div>
+      <div id="rows"></div>
+      <div class="actions">
+        <button type="button" id="add">Add piece</button>
+        <button type="button" id="reset">Reset example</button>
+      </div>
+    </section>
+    <section class="panel" aria-label="Results" aria-live="polite">
+      <div id="out"></div>
+      <div class="actions"><button type="button" class="primary" id="copy">Copy cut list</button><span id="copied" class="fine" style="margin:0;align-self:center"></span></div>
+      <p class="fine">Each plan allows for the cut width between pieces. Plans are found with first-fit and best-fit decreasing, and the better result is shown. This is a very good heuristic, not a guaranteed mathematical optimum.</p>
+      <div id="shop" hidden></div>
+      <!-- Add affiliate links in the SUPPLIERS list in the script below. -->
+    </section>
+  </div>
+</main>
+<script>
+(function(){
+  var EPS=1e-9;
+  var MATERIALS={
+    wood:{label:"Wood",stock:2400,kerf:3,unit:"mm",one:"Board",plural:"boards",stockLabel:"Stock length",kerfLabel:"Saw cut width",priceLabel:"Price per board (optional)",note:"Wood: plans lengths cut from boards. ",example:[{len:800,qty:4},{len:450,qty:6},{len:1200,qty:2},{len:300,qty:5}]},
+    fabric:{label:"Fabric",stock:500,kerf:0,unit:"cm",one:"Roll",plural:"rolls",stockLabel:"Roll or bolt length",kerfLabel:"Cutting allowance",priceLabel:"Price per roll (optional)",note:"Fabric: pieces are full-width cuts along the roll or bolt. ",example:[{len:120,qty:3},{len:80,qty:4},{len:150,qty:2},{len:45,qty:6}]},
+    metal:{label:"Metal",stock:6000,kerf:3,unit:"mm",one:"Bar",plural:"bars",stockLabel:"Bar or tube length",kerfLabel:"Saw cut width",priceLabel:"Price per bar (optional)",note:"Metal: plans lengths cut from bar, tube, angle or flat stock. ",example:[{len:1200,qty:4},{len:750,qty:6},{len:2000,qty:2},{len:500,qty:8}]}
+  };
+  /* Add your affiliate suppliers here after you are approved, e.g. {name:"Shop name",url:"https://...",blurb:"What they sell"} */
+  var SUPPLIERS={
+    wood:[
+      {name:"Bunnings dressed timber",url:"https://www.bunnings.com.au/products/building-hardware/timber/dressed-timber",blurb:"planed boards in set lengths such as 1.2 m and 2.4 m, priced per metre"},
+      {name:"Bunnings structural pine",url:"https://www.bunnings.com.au/products/building-hardware/timber/framing-timber/structural-pine",blurb:"framing timber in lengths such as 2.4 m, 3.6 m and 4.8 m"}
+    ],
+    fabric:[
+      {name:"Spotlight",url:"https://www.spotlightstores.com/",blurb:"fabric sold by the metre, so you choose the length"}
+    ],
+    metal:[
+      {name:"Edcon Steel",url:"https://www.edconsteel.com.au/store",blurb:"steel cut to your exact length and delivered Australia-wide"}
+    ]
+  };
+  var material="wood";
+  var EXAMPLE=MATERIALS.wood.example;
+  var rows=EXAMPLE.map(function(r){return {len:r.len,qty:r.qty};});
+  var lastText="";
+  function $(id){return document.getElementById(id);}
+  function fmt(n){return Number.isInteger(n)?String(n):String(+n.toFixed(2));}
+
+  function drawRows(){
+    var box=$("rows");box.innerHTML="";
+    rows.forEach(function(r,i){
+      var d=document.createElement("div");d.className="prow";
+      var a=document.createElement("input");a.type="number";a.min="0";a.step="any";a.value=r.len;a.setAttribute("aria-label","Piece length "+(i+1));
+      var b=document.createElement("input");b.type="number";b.min="1";b.step="1";b.value=r.qty;b.setAttribute("aria-label","Quantity "+(i+1));
+      var x=document.createElement("button");x.type="button";x.className="x";x.textContent="×";x.setAttribute("aria-label","Remove piece "+(i+1));
+      a.addEventListener("input",function(){r.len=a.value;render();});
+      b.addEventListener("input",function(){r.qty=b.value;render();});
+      x.addEventListener("click",function(){rows.splice(i,1);drawRows();render();});
+      d.appendChild(a);d.appendChild(b);d.appendChild(x);box.appendChild(d);
+    });
+  }
+
+  function pack(lens,stock,kerf,best){
+    var cap=stock+kerf,bins=[];
+    lens.forEach(function(len){
+      var need=len+kerf,pick=-1,pickRem=Infinity;
+      for(var i=0;i<bins.length;i++){
+        var rem=cap-bins[i].used;
+        if(rem+EPS>=need){
+          if(!best){pick=i;break;}
+          if(rem<pickRem){pick=i;pickRem=rem;}
+        }
+      }
+      if(pick<0){bins.push({pieces:[],used:0});pick=bins.length-1;}
+      bins[pick].pieces.push(len);bins[pick].used+=need;
+    });
+    return bins;
+  }
+
+  function hue(len,all){return (all.indexOf(len)*47+160)%360;}
+
+  function render(){
+    var out=$("out"),stock=parseFloat($("stock").value),kerf=parseFloat($("kerf").value)||0;
+    var unit=$("unit").value.trim(),price=parseFloat($("price").value);
+    var lens=[],problems=[];
+    if(!(stock>0))problems.push("Enter a stock length greater than 0.");
+    if(kerf<0)problems.push("Saw cut width can't be negative.");
+    rows.forEach(function(r,i){
+      var l=parseFloat(r.len),q=parseInt(r.qty,10);
+      if(r.len===""&&r.qty==="")return;
+      if(!(l>0)||!(q>=1)){problems.push("Row "+(i+1)+": enter a length above 0 and a quantity of 1 or more.");return;}
+      if(l>stock+EPS){problems.push("Row "+(i+1)+": a piece of "+fmt(l)+" "+unit+" is longer than your stock ("+fmt(stock)+" "+unit+").");return;}
+      for(var k=0;k<q;k++)lens.push(l);
+    });
+    if(!problems.length&&!lens.length)problems.push("Add at least one piece to get a cutting plan.");
+    if(problems.length){
+      out.innerHTML="";
+      problems.forEach(function(p){var e=document.createElement("p");e.className="error";e.textContent=p;out.appendChild(e);});
+      lastText="";return;
+    }
+    lens.sort(function(a,b){return b-a;});
+    var a=pack(lens,stock,kerf,false),b=pack(lens,stock,kerf,true);
+    var bins=b.length<a.length?b:a;
+    var total=lens.reduce(function(s,v){return s+v;},0);
+    var wastePct=(1-total/(bins.length*stock))*100;
+    var distinct=lens.filter(function(v,i){return lens.indexOf(v)===i;});
+    var u=unit?" "+unit:"";
+    var text="Buy "+bins.length+" x "+fmt(stock)+u+"\n";
+    var html="";
+    html+='<div class="stats">'
+      +'<div class="stat"><b>'+bins.length+'</b><span>'+MATERIALS[material].plural+' to buy</span></div>'
+      +'<div class="stat"><b>'+wastePct.toFixed(1)+'%</b><span>material left over</span></div>'
+      +'<div class="stat"><b>'+lens.length+'</b><span>pieces</span></div>'
+      +(price>0?'<div class="stat"><b>'+(price*bins.length).toFixed(2)+'</b><span>estimated cost</span></div>':'')
+      +'</div>';
+    html+='<p class="buy">Buy <strong>'+bins.length+' × '+fmt(stock)+u+'</strong> '+MATERIALS[material].plural+'.</p>';
+    bins.forEach(function(bin,i){
+      var ps=bin.pieces.slice().sort(function(x,y){return y-x;});
+      var sum=ps.reduce(function(s,v){return s+v;},0);
+      var r=stock-sum-(ps.length-1)*kerf;
+      var offcut=r>kerf+EPS?r-kerf:0;
+      html+='<div class="board"><div class="cap"><span>'+MATERIALS[material].one+' '+(i+1)+'</span><span>'+(offcut>0?'Offcut '+fmt(offcut)+u:'No usable offcut')+'</span></div><div class="bar">';
+      ps.forEach(function(len){
+        var w=(len+kerf)/(stock+kerf)*100;
+        html+='<div class="piece" style="width:'+w+'%;background:hsl('+hue(len,distinct)+' 45% 72%)" title="'+fmt(len)+u+'">'+(w>6?fmt(len):'')+'</div>';
+      });
+      html+='<div class="off"></div></div><div class="cuts">'+ps.map(fmt).join(" + ")+'</div></div>';
+      text+=MATERIALS[material].one+" "+(i+1)+": "+ps.map(fmt).join(" + ")+(offcut>0?"  (offcut "+fmt(offcut)+u+")":"")+"\n";
+    });
+    out.innerHTML=html;lastText=text.trim();
+  }
+
+  function renderShop(){
+    var box=$("shop");box.innerHTML="";
+    var list=(SUPPLIERS[material]||[]).filter(function(s){return s&&s.name&&/^https:\/\//.test(s.url||"");});
+    if(!list.length){box.hidden=true;return;}
+    var h=document.createElement("h2");h.textContent="Where to buy";box.appendChild(h);
+    list.forEach(function(s){
+      var p=document.createElement("p"),a=document.createElement("a");
+      a.href=s.url;a.textContent=s.name;a.target="_blank";a.rel=(s.affiliate?"sponsored ":"")+"noopener noreferrer";
+      p.appendChild(a);if(s.blurb)p.appendChild(document.createTextNode(" \u2013 "+s.blurb));
+      box.appendChild(p);
+    });
+    box.hidden=false;
+  }
+  function choose(m){
+    material=m;EXAMPLE=MATERIALS[m].example;
+    var M=MATERIALS[m];
+    document.querySelector('label[for="stock"]').textContent=M.stockLabel;
+    document.querySelector('label[for="kerf"]').textContent=M.kerfLabel;
+    document.querySelector('label[for="price"]').textContent=M.priceLabel;
+    $("matname").textContent=M.note;
+    $("picker").hidden=true;$("app").hidden=false;
+    renderShop();reset();window.scrollTo(0,0);
+  }
+  function reset(){
+    rows=EXAMPLE.map(function(r){return {len:r.len,qty:r.qty};});
+    var M=MATERIALS[material];$("stock").value=M.stock;$("kerf").value=M.kerf;$("unit").value=M.unit;$("price").value="";
+    drawRows();render();
+  }
+  ["stock","kerf","unit","price"].forEach(function(id){$(id).addEventListener("input",render);});
+  $("add").addEventListener("click",function(){rows.push({len:"",qty:1});drawRows();render();var ins=$("rows").querySelectorAll("input");if(ins.length>1)ins[ins.length-2].focus();});
+  $("reset").addEventListener("click",reset);
+  document.querySelectorAll(".choice").forEach(function(btn){btn.addEventListener("click",function(){choose(btn.getAttribute("data-material"));});});
+  $("change").addEventListener("click",function(){$("app").hidden=true;$("picker").hidden=false;window.scrollTo(0,0);});
+  $("copy").addEventListener("click",function(){
+    var note=$("copied");
+    if(!lastText){note.textContent="Fix the inputs first.";return;}
+    function done(){note.textContent="Copied.";setTimeout(function(){note.textContent="";},2000);}
+    try{
+      navigator.clipboard.writeText(lastText).then(done,function(){note.textContent="Copy blocked. Select the plan and copy it manually.";});
+    }catch(e){note.textContent="Copy blocked. Select the plan and copy it manually.";}
+  });
+  drawRows();render();
+})();
+</script>
+</body>
+</html>
